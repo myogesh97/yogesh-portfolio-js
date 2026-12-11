@@ -35,6 +35,8 @@ const valueSx = (theme) => ({
   overflowWrap: 'anywhere',
   background: 'linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat',
   transition: `background-size 0.5s ${EASE_OUT_CSS}`,
+  // Comfortable touch target on phones.
+  [theme.breakpoints.down('sm')]: { minHeight: 44 },
   [`& .${ARROW}`]: {
     flex: 'none',
     color: theme.vars.palette.text.disabled,

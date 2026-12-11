@@ -60,3 +60,10 @@ Screenshots: `design/baseline/` (gitignored), 375 / 768 / 1280 / 1920 px of home
 - **Phase 5**: deleted `src/styles/global.css`, `src/styles/tokens.css` and `src/lib/cx.js`; `npm rm lucide-react`. Every icon is now from `@mui/icons-material` (ArrowOutward, ArrowBack, ArrowForward, FileDownloadOutlined, OpenInNew, ContentCopy, Check, LightModeOutlined, DarkModeOutlined). `grep -R "module.css\|lucide-react\|cx(" src` returns nothing, and there are no barrel imports. No ESLint rule changes were needed.
   - The only `style={{}}` left are the three Framer `style` props carrying `borderRadius`/`boxShadow` on the morphing surfaces. They have to stay inline so Framer can scale-correct them; sx cannot do that.
   - `vite.config.js`: vendor chunk groups (react, mui, motion) via rolldown `codeSplitting`. This clears Vite's >500 kB chunk warning without raising the limit, and lets vendor code cache across deploys.
+- **Phase 6**: QA, all scripted in Playwright against the production preview (and the dev server for console warnings).
+  - Responsive at 320 / 375 / 768 / 1024 / 1280 / 1920 across all 7 views: no horizontal scroll on the page or inside the panel. Phone touch targets are all ≥ 44px after giving the large Contact links `minHeight: 44` below 640px (they were 26px tall).
+  - Keyboard: every tab stop shows the focus ring in both schemes; focus trap, Esc, focus restoration, skip link and Enter-to-open all pass; one h1, no skipped heading levels in any panel, no unlabeled icon-only buttons.
+  - axe-core 4 (via `@axe-core/playwright`, same engine as `@axe-core/cli`), 7 views × 375/1280 px × dark/light: 0 violations.
+  - Reduced motion: dialog is full size on the first frame (no morph), the ambient light does not follow the pointer, the card spotlight and availability pulse are `display: none`.
+  - Console: no React/MUI warnings in dev or prod. The only dev message is Framer Motion's informational "Reduced Motion enabled" notice when the test emulates reduced motion.
+  - Fixed during QA: `LiveDot` now forwards the `className` Chip passes to its icon.

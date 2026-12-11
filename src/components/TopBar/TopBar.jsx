@@ -19,11 +19,12 @@ const pulse = keyframes`
   70%, 100% { transform: scale(2); opacity: 0; }
 `;
 
-/** Availability dot with a slow ring. The ring is off under reduced motion. */
-function LiveDot() {
+/** Availability dot with a slow ring. The ring is off under reduced motion. Chip passes its icon className. */
+function LiveDot({ className }) {
   return (
     <Box
       component="span"
+      className={className}
       aria-hidden="true"
       sx={(theme) => ({
         position: 'relative',
