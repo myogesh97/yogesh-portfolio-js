@@ -19,6 +19,19 @@
     <meta property="og:image:alt" content="Yogesh Meena, Frontend Engineer, Accessibility and Design Systems" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Sets the colour scheme before first paint so there is no flash of the wrong theme.
+         Mirrors MUI's InitColorSchemeScript; the key matches MODE_STORAGE_KEY in src/theme/useColorMode.js. -->
+    <script>
+      (function () {
+        var mode = 'system';
+        try {
+          mode = localStorage.getItem('color-mode') || 'system';
+        } catch (e) {}
+        var scheme = mode === 'light' || mode === 'dark' ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-color-scheme', scheme);
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', scheme === 'dark' ? '#0a0a0b' : '#f5f4f1');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

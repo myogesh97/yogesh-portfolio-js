@@ -1,19 +1,6 @@
-/* Design tokens. Every colour, size and curve the UI uses lives here. */
-
-@property --lx {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 70%;
-}
-@property --ly {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 10%;
-}
+/* Legacy tokens for components not yet on MUI. The source of truth is src/theme/. */
 
 :root {
-  color-scheme: dark;
-
   /* Environment: near-black, never flat #000 */
   --bg: #0a0a0b;
   --bg-raised: #0f0f11;

@@ -35,3 +35,12 @@ Screenshots: `design/baseline/` (gitignored), 375 / 768 / 1280 / 1920 px of home
 - [ ] `src/sections/Resume/ResumePanel.module.css` (ResumePanel)
 
 `src/components/Reveal/Reveal.jsx` has no CSS module. Global styles: `src/styles/global.css`, `src/styles/tokens.css`.
+
+## Phase notes
+
+- **Phase 1**: MUI 9.6.0 (latest stable, React 19 peer OK, no `--force`), Emotion 11, `@mui/icons-material` 9.6.0. `@mui/lab` not installed. No Vite pre-bundling warnings, so `vite.config.js` is unchanged. `index.html`: `color-scheme` is now `dark light`; the existing `theme-color` meta is kept and driven by the theme.
+- **Phase 2**: `src/theme/` = `palette.js` (raw tokens, both schemes), `theme.js`, `ThemeProvider.jsx` (`AppThemeProvider`), `useColorMode.js`, `registerProperties.js`. `scripts/contrast-check.mjs` (`npm run check:contrast`): every text/surface pair passes 4.5:1 in both schemes, lowest is 5.01.
+  - Deviation: `useColorMode` lives in `useColorMode.js`, not `ThemeProvider.jsx`. Exporting a hook next to a component trips `react-refresh/only-export-components`.
+  - Deviation: `@property --lx/--ly` moved to `CSS.registerProperty` (`registerProperties.js`), not CssBaseline. Emotion's stylis parser silently drops `@property` rules (checked in the browser).
+  - Pre-paint script in `index.html` sets `data-color-scheme` and `theme-color` from `localStorage['color-mode']` or `prefers-color-scheme`, inside try/catch.
+  - The reduced-motion rule uses `:is(#root, body) *` so it carries ID specificity and beats Emotion classes without `!important`.

@@ -4,9 +4,15 @@ import './styles/global.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { AppThemeProvider } from './theme/ThemeProvider';
+import { registerProperties } from './theme/registerProperties';
+
+registerProperties();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <AppThemeProvider>
+      <App />
+    </AppThemeProvider>
   </StrictMode>,
 );
