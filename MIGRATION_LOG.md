@@ -7,7 +7,7 @@ Branch `feat/mui-migration`, one commit per phase (`mui: phase N - <name>`), sta
 - **Styling**: all 16 CSS Modules, `src/styles/global.css`, `src/styles/tokens.css` and `src/lib/cx.js` are gone. Components use MUI components with `sx`. The theme in `src/theme/` is the single source of truth: palette (dark and light), typography (including a custom `mono` variant), breakpoints (640 / 1024), shape, easing, global styles (`MuiCssBaseline`) and component overrides.
 - **Stack**: `@mui/material` 9.6.0, `@emotion/react`, `@emotion/styled`, `@mui/icons-material` 9.6.0. `lucide-react` removed. `@mui/lab` not used. Framer Motion kept.
 - **Card → panel morph**: preserved. GlassCard is a `motion.div` (layoutId) wrapping `Card` + `CardActionArea`; GlassPanel is a `motion.div` dialog wrapping a glass `Paper`. No MUI Dialog, Modal or Backdrop. The scrim is still a Framer fade.
-- **New**: a light colour scheme and a light/dark toggle (`IconButton`, `aria-pressed`) in the top bar. It follows `prefers-color-scheme`, persists in `localStorage`, and a pre-paint script prevents a flash of the wrong theme. `theme-color` follows the scheme.
+- **New**: a light colour scheme that follows `prefers-color-scheme`; a pre-paint script prevents a flash of the wrong theme, and `theme-color` follows the scheme. (A light/dark toggle was added, then removed at the owner's request.)
 - **Sections**: the Work index is MUI `Tabs` (vertical on desktop, scrollable pills below 1024px, with `tabpanel` wiring). Contact uses `List`, `Link`, `Button`, and `Snackbar` + `Alert` for "Copied". Résumé uses contained and outlined `Button`s. About and CaseStudy figures are `Paper`/`Card`, and tags are `Chip`s.
 - **Build**: `vite.config.js` splits vendor code into `react`, `mui` and `motion` chunks.
 - **Tooling**: `npm run check:contrast` (`scripts/contrast-check.mjs`).
@@ -39,7 +39,7 @@ The Phase 0 single runs showed Performance 95 and 100, so one run is noisy; that
 
 - axe-core, 7 views × 375 / 1280 px × dark / light: **0 violations** (baseline: 0).
 - Contrast: every text/surface pair passes 4.5:1 in both schemes; the lowest is 5.01:1.
-- Scripted interaction checks, all passing (27): the morph grows from the card and collapses back; Esc, Home button, scrim and browser Back all close; focus returns to the originating card; the focus trap holds; Enter opens a card; the skip link appears on the first Tab; deep links `/#work` and `/#work/<slug>` work; project switching updates the hash, the `01 / 06` counter and focus; "Next project" works; the theme toggle flips and persists; copy-email shows "Copied" and resets after 2.2s; the console is clean.
+- Scripted interaction checks, all passing: the morph grows from the card and collapses back; Esc, Home button, scrim and browser Back all close; focus returns to the originating card; the focus trap holds; Enter opens a card; the skip link appears on the first Tab; deep links `/#work` and `/#work/<slug>` work; project switching updates the hash, the `01 / 06` counter and focus; "Next project" works; copy-email shows "Copied" and resets after 2.2s; the console is clean.
 - Responsive, 320 to 1920 px: no horizontal scroll; every phone touch target is at least 44px.
 - Reduced motion: no morph, the ambient light stays still, no spotlight, no pulse.
 - Headings: one h1; no skipped levels in any panel.
@@ -58,10 +58,10 @@ The Phase 0 single runs showed Performance 95 and 100, so one run is noisy; that
 
 ## Known gaps
 
-- **The TopBar is about 14px taller.** The availability label is now an outlined `Chip` and there is a theme toggle, so on desktop the home grid gives up those pixels.
+- **The TopBar is about 14px taller.** The availability label is now an outlined `Chip`, so on desktop the home grid gives up those pixels.
 - **TBT goes from 0 to 37 ms on mobile Lighthouse** (Emotion runtime). Scores are unchanged.
 - **Light mode is new design work.** It passes contrast, axe and a visual check, but it hasn't had a designer's review.
-- **Changing the theme mid-morph isn't handled.** Framer's edge shadows are raw strings picked per scheme, so if the scheme flips during an animation, the shadow switches at the next render. This can't happen through the UI, because the toggle is on the inert home screen.
+- **Changing the theme mid-morph isn't handled.** Framer's edge shadows are raw strings picked per scheme, so if the scheme flips during an animation, the shadow switches at the next render. It only happens if the OS theme changes while a panel is animating.
 - **MUI 9 quirks for future edits**:
   - Typography `color` takes `textSecondary` / `textDisabled`, not `text.secondary`.
   - The Tabs flex container class is `MuiTabs-list`.

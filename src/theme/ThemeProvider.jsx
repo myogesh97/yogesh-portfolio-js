@@ -16,7 +16,7 @@ function ThemeColorMeta() {
   return null;
 }
 
-/** Theme, baseline styles and colour mode for the whole app. Use useColorMode() to read or toggle the mode. */
+/** Theme, baseline styles and colour mode for the whole app. Use useColorMode() to read the mode. */
 export function AppThemeProvider({ children }) {
   return (
     <ThemeProvider theme={theme} defaultMode="system" modeStorageKey={MODE_STORAGE_KEY} disableTransitionOnChange noSsr>

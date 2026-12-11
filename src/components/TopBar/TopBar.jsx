@@ -1,9 +1,6 @@
-import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
-import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
-import IconButton from '@mui/material/IconButton';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { keyframes } from '@mui/material/styles';
@@ -12,7 +9,6 @@ import { profile } from '../../data/profile';
 import { useLocalTime } from '../../hooks/useLocalTime';
 import { EASE_OUT } from '../../lib/motion';
 import { EASE_OUT_CSS } from '../../theme/theme';
-import { useColorMode } from '../../theme/useColorMode';
 
 const pulse = keyframes`
   0% { transform: scale(0.6); opacity: 0.9; }
@@ -47,17 +43,6 @@ function LiveDot({ className }) {
   );
 }
 
-function ColorModeToggle() {
-  const { mode, toggle } = useColorMode();
-  const isDark = mode === 'dark';
-
-  return (
-    <IconButton size="small" onClick={toggle} aria-label="Dark theme" aria-pressed={isDark} sx={{ mr: -0.75 }}>
-      {isDark ? <DarkModeOutlined sx={{ fontSize: 18 }} /> : <LightModeOutlined sx={{ fontSize: 18 }} />}
-    </IconButton>
-  );
-}
-
 export function TopBar({ animateIn }) {
   const time = useLocalTime(profile.timeZone);
 
@@ -78,14 +63,14 @@ export function TopBar({ animateIn }) {
         sx={(theme) => ({
           minHeight: 'auto',
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 5fr) auto auto auto',
+          gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 5fr) auto auto',
           alignItems: 'center',
           gap: 3,
           ...theme.typography.body2,
           lineHeight: 1,
           letterSpacing: '-0.005em',
           [theme.breakpoints.down('md')]: {
-            gridTemplateColumns: '1fr auto auto',
+            gridTemplateColumns: '1fr auto',
             rowGap: 1.25,
           },
           [theme.breakpoints.down('sm')]: { fontSize: theme.typography.caption.fontSize, columnGap: 1.5 },
@@ -115,7 +100,6 @@ export function TopBar({ animateIn }) {
             })}
           />
         )}
-        <ColorModeToggle />
       </Toolbar>
     </AppBar>
   );

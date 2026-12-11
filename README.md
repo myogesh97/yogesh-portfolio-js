@@ -48,7 +48,7 @@ src/
     GlassPanel/               expanded surface: dialog, focus trap, Esc, scroll root
     Reveal/                   in-view reveal inside the open panel
     Media/                    image frame with honest placeholder
-    TopBar/                   name, clock, availability chip, light/dark toggle
+    TopBar/                   name, clock, availability chip
     AmbientBackground/
   sections/
     Home/                     hero, card grid, card previews, portrait tile
@@ -76,6 +76,6 @@ Panels are `role="dialog"` with `aria-modal`, a focus trap, Esc to close and foc
 
 ## Theme and colour mode
 
-Dark by default for first-time visitors whose system is dark; light if their system prefers light. The toggle in the top bar remembers the choice in `localStorage` (`color-mode`). A small inline script in `index.html` sets `data-color-scheme` before first paint, so there is no flash of the wrong theme. MUI exposes every palette value as a CSS variable (`theme.vars.palette.*`), which is what components use in `sx`.
+The site follows the system setting: dark when `prefers-color-scheme` is dark, light otherwise. There is no toggle. A small inline script in `index.html` sets `data-color-scheme` before first paint, so there is no flash of the wrong theme. MUI exposes every palette value as a CSS variable (`theme.vars.palette.*`), which is what components use in `sx`.
 
 Import MUI by path (`@mui/material/Button`, `@mui/icons-material/ArrowBack`), never from the package root. In MUI 9, Typography's `color` prop takes `textSecondary` / `textDisabled`, not `text.secondary`.
