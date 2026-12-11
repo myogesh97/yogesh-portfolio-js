@@ -1,3 +1,5 @@
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AmbientBackground } from './components/AmbientBackground/AmbientBackground';
@@ -5,18 +7,17 @@ import { GlassPanel } from './components/GlassPanel/GlassPanel';
 import { projects } from './data/projects';
 import { sectionMeta } from './data/sections';
 import { usePanelNavigation } from './hooks/usePanelNavigation';
-import { useSurfaceRadius } from './lib/surface';
+import { useSurface } from './lib/surface';
 import { AboutPanel } from './sections/About/AboutPanel';
 import { ContactPanel } from './sections/Contact/ContactPanel';
 import { ExperiencePanel } from './sections/Experience/ExperiencePanel';
 import { Home } from './sections/Home/Home';
 import { ResumePanel } from './sections/Resume/ResumePanel';
 import { WorkPanel } from './sections/Work/WorkPanel';
-import styles from './App.module.css';
 
 export default function App() {
   const nav = usePanelNavigation();
-  const radius = useSurfaceRadius();
+  const { radius } = useSurface();
 
   // A deep link (/#work) opens a panel with no card to grow from.
   const openedByLink = useRef(nav.panel !== null);
@@ -71,9 +72,9 @@ export default function App() {
       projects.findIndex((p) => p.slug === nav.project),
     );
     return (
-      <span className="tabular" aria-hidden="true">
+      <Typography component="span" variant="caption" className="tabular" aria-hidden="true">
         {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-      </span>
+      </Typography>
     );
   };
 
@@ -96,19 +97,29 @@ export default function App() {
 
         <AnimatePresence>
           {nav.panel && (
-            <motion.div
+            // The home screen recedes: dimmed and softly out of focus behind the panel.
+            // A motion.div rather than MUI Backdrop, so the fade stays in Framer's timeline.
+            <Box
+              component={motion.div}
               key="scrim"
-              className={styles.scrim}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { duration: 0.5 } }}
               exit={{ opacity: 0, transition: { duration: 0.45 } }}
               onClick={nav.close}
               aria-hidden="true"
+              sx={{
+                position: 'fixed',
+                inset: 0,
+                zIndex: 40,
+                bgcolor: 'glass.scrim',
+                WebkitBackdropFilter: 'blur(10px) saturate(120%)',
+                backdropFilter: 'blur(10px) saturate(120%)',
+              }}
             />
           )}
         </AnimatePresence>
 
-        <AnimatePresence >
+        <AnimatePresence>
           {nav.panel && (
             <GlassPanel
               key={nav.panel}

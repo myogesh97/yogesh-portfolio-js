@@ -1,11 +1,14 @@
+import ArrowBack from '@mui/icons-material/ArrowBack';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
 import { motion } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { cx } from '../../lib/cx';
 import { CONTENT_DELAY, EASE_OUT, surfaceClose, surfaceOpen } from '../../lib/motion';
-import { PANEL_EDGE } from '../../lib/surface';
-import styles from './GlassPanel.module.css';
+import { useSurface } from '../../lib/surface';
+import { EASE_OUT_CSS, glow } from '../../theme/theme';
 import { PanelScrollContext } from './PanelScrollContext';
 
 /**
@@ -13,6 +16,10 @@ import { PanelScrollContext } from './PanelScrollContext';
  * morphs instead of a modal appearing. Content waits for the surface to
  * settle, then rises in; on close it clears first so the surface can
  * collapse cleanly back into the card.
+ *
+ * Deliberately not an MUI Dialog: its portal and transitions would break
+ * the layoutId pairing and the AnimatePresence exit. The motion.div is the
+ * dialog; the MUI Paper inside it is the glass material.
  *
  * Props
  * @param {string} id          Section id. Must match the card's id so the layoutIds pair up.
@@ -28,6 +35,7 @@ export function GlassPanel({ id, label, radius, fromCard, onClose, headerEnd, ch
   const dialogRef = useRef(null);
   const scrollRef = useRef(null);
   const closeRef = useRef(null);
+  const { edge } = useSurface();
   const titleId = `panel-title-${id}`;
 
   useFocusTrap(dialogRef, true);
@@ -48,71 +56,163 @@ export function GlassPanel({ id, label, radius, fromCard, onClose, headerEnd, ch
   }, [onClose]);
 
   return (
-    <div className={styles.layer}>
-      <motion.div
+    <Box
+      sx={(theme) => ({
+        position: 'fixed',
+        inset: 0,
+        zIndex: 50,
+        p: 1.5,
+        pointerEvents: 'none',
+        [theme.breakpoints.down('sm')]: { p: 0 },
+      })}
+    >
+      <Box
+        component={motion.div}
         ref={dialogRef}
         layoutId={`surface-${id}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={cx('glass', styles.panel)}
-        style={{ borderRadius: radius, boxShadow: PANEL_EDGE }}
+        style={{ borderRadius: radius, boxShadow: edge.panel }}
         initial={fromCard ? false : { opacity: 0, y: 32 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, transition: { ...surfaceClose, duration: 0.42 } }}
         transition={{ layout: surfaceOpen, default: { duration: 0.6, ease: EASE_OUT } }}
+        sx={{ width: '100%', height: '100%', overflow: 'hidden', pointerEvents: 'auto', willChange: 'transform' }}
       >
-        <div className={styles.header}>
-          <motion.button
-            ref={closeRef}
-            type="button"
-            className={styles.close}
-            onClick={onClose}
-            aria-label={`Close ${label} and return home`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { delay: CONTENT_DELAY * 0.6, duration: 0.3 } }}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
+        <Paper
+          variant="glass"
+          sx={(theme) => ({
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100%',
+            borderRadius: 'inherit',
+            background: `linear-gradient(180deg, ${glow(theme, 0.045)}, ${glow(theme, 0.012)} 30%), ${theme.vars.palette.glass.panel}`,
+          })}
+        >
+          <Box
+            sx={(theme) => ({
+              position: 'relative',
+              zIndex: 3,
+              flex: 'none',
+              display: 'grid',
+              gridTemplateColumns: '1fr auto 1fr',
+              alignItems: 'center',
+              gap: 2,
+              height: 64,
+              px: 'clamp(16px, 2vw, 28px)',
+              borderBottom: 1,
+              borderColor: 'divider',
+              [theme.breakpoints.down('sm')]: {
+                height: 56,
+                pt: 'env(safe-area-inset-top)',
+                boxSizing: 'content-box',
+              },
+            })}
           >
-            <ArrowLeft size={16} strokeWidth={1.6} aria-hidden="true" />
-            <span>Home</span>
-          </motion.button>
+            <Box
+              component={motion.div}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: CONTENT_DELAY * 0.6, duration: 0.3 } }}
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
+              sx={{ justifySelf: 'start', ml: -1.25 }}
+            >
+              <Button
+                ref={closeRef}
+                onClick={onClose}
+                aria-label={`Close ${label} and return home`}
+                startIcon={<ArrowBack aria-hidden="true" />}
+                sx={{
+                  fontWeight: 400,
+                  pl: 1.25,
+                  pr: 1.75,
+                  '& .MuiButton-startIcon > svg': { fontSize: 16, transition: `transform 0.35s ${EASE_OUT_CSS}` },
+                  '&:hover .MuiButton-startIcon > svg': { transform: 'translateX(-2px)' },
+                }}
+              >
+                Home
+              </Button>
+            </Box>
 
-          <motion.h2
-            id={titleId}
-            layoutId={`label-${id}`}
-            className={styles.title}
-            transition={{ layout: surfaceOpen }}
-          >
-            {label}
-          </motion.h2>
+            <Typography
+              component={motion.h2}
+              id={titleId}
+              variant="subtitle1"
+              layoutId={`label-${id}`}
+              transition={{ layout: surfaceOpen }}
+              sx={(theme) => ({
+                justifySelf: 'center',
+                whiteSpace: 'nowrap',
+                [theme.breakpoints.down('sm')]: { fontSize: theme.typography.body2.fontSize },
+              })}
+            >
+              {label}
+            </Typography>
 
-          <motion.div
-            className={styles.headerEnd}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { delay: CONTENT_DELAY, duration: 0.3 } }}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
-          >
-            {headerEnd}
-            <kbd className={styles.kbd} aria-hidden="true">
-              Esc
-            </kbd>
-          </motion.div>
-        </div>
+            <Box
+              component={motion.div}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: CONTENT_DELAY, duration: 0.3 } }}
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
+              sx={{
+                justifySelf: 'end',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+                typography: 'caption',
+                color: 'text.disabled',
+              }}
+            >
+              {headerEnd}
+              <Typography
+                component="kbd"
+                variant="mono"
+                aria-hidden="true"
+                sx={(theme) => ({
+                  lineHeight: 1,
+                  px: '7px',
+                  py: '5px',
+                  borderRadius: '6px',
+                  color: 'text.disabled',
+                  boxShadow: `inset 0 0 0 1px ${theme.vars.palette.ink.lineStrong}`,
+                  [theme.breakpoints.down('md')]: { display: 'none' },
+                  '@media (hover: none)': { display: 'none' },
+                })}
+              >
+                Esc
+              </Typography>
+            </Box>
+          </Box>
 
-        <PanelScrollContext.Provider value={scrollRef}>
-          <motion.div
-            ref={scrollRef}
-            className={styles.scroll}
-            tabIndex={0}
-            aria-label={`${label} content`}
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0, transition: { delay: CONTENT_DELAY, duration: 0.7, ease: EASE_OUT } }}
-            exit={{ opacity: 0, y: 12, transition: { duration: 0.14 } }}
-          >
-            {children}
-          </motion.div>
-        </PanelScrollContext.Provider>
-      </motion.div>
-    </div>
+          <PanelScrollContext.Provider value={scrollRef}>
+            <Box
+              component={motion.div}
+              ref={scrollRef}
+              tabIndex={0}
+              aria-label={`${label} content`}
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0, transition: { delay: CONTENT_DELAY, duration: 0.7, ease: EASE_OUT } }}
+              exit={{ opacity: 0, y: 12, transition: { duration: 0.14 } }}
+              sx={(theme) => ({
+                position: 'relative',
+                flex: 1,
+                minHeight: 0,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                overscrollBehavior: 'contain',
+                '&:focus': { outline: 'none' },
+                '&:focus-visible': {
+                  outline: `2px solid ${theme.vars.palette.primary.main}`,
+                  outlineOffset: -4,
+                  borderRadius: `0 0 ${radius}px ${radius}px`,
+                },
+              })}
+            >
+              {children}
+            </Box>
+          </PanelScrollContext.Provider>
+        </Paper>
+      </Box>
+    </Box>
   );
 }

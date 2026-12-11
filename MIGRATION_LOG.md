@@ -17,13 +17,13 @@ Screenshots: `design/baseline/` (gitignored), 375 / 768 / 1280 / 1920 px of home
 
 ## CSS Modules to migrate
 
-- [ ] `src/App.module.css` (App: scrim)
-- [ ] `src/components/AmbientBackground/AmbientBackground.module.css` (AmbientBackground)
-- [ ] `src/components/GlassCard/GlassCard.module.css` (GlassCard)
-- [ ] `src/components/GlassPanel/GlassPanel.module.css` (GlassPanel)
-- [ ] `src/components/Media/Media.module.css` (Media)
-- [ ] `src/components/Screenshot/Screenshot.module.css` (Screenshot)
-- [ ] `src/components/TopBar/TopBar.module.css` (TopBar)
+- [x] `src/App.module.css` (App: scrim)
+- [x] `src/components/AmbientBackground/AmbientBackground.module.css` (AmbientBackground)
+- [x] `src/components/GlassCard/GlassCard.module.css` (GlassCard)
+- [x] `src/components/GlassPanel/GlassPanel.module.css` (GlassPanel)
+- [x] `src/components/Media/Media.module.css` (Media)
+- [x] `src/components/Screenshot/Screenshot.module.css` (Screenshot)
+- [x] `src/components/TopBar/TopBar.module.css` (TopBar)
 - [ ] `src/sections/Home/Home.module.css` (Home)
 - [ ] `src/sections/Home/PhotoTile.module.css` (PhotoTile)
 - [ ] `src/sections/Home/previews.module.css` (previews)
@@ -44,3 +44,9 @@ Screenshots: `design/baseline/` (gitignored), 375 / 768 / 1280 / 1920 px of home
   - Deviation: `@property --lx/--ly` moved to `CSS.registerProperty` (`registerProperties.js`), not CssBaseline. Emotion's stylis parser silently drops `@property` rules (checked in the browser).
   - Pre-paint script in `index.html` sets `data-color-scheme` and `theme-color` from `localStorage['color-mode']` or `prefers-color-scheme`, inside try/catch.
   - The reduced-motion rule uses `:is(#root, body) *` so it carries ID specificity and beats Emotion classes without `!important`.
+- **Phase 3**: Reveal, Media, Screenshot, AmbientBackground, TopBar, GlassCard, GlassPanel and the App scrim are on MUI. `lib/surface.js` now exports `useSurface()` (radius from `theme.shape`, edge shadows from the active scheme's palette) and replaces `useSurfaceRadius`/`GLASS_EDGE`/`PANEL_EDGE`.
+  - GlassCard: `motion.div` (Box `component={motion.div}`, layoutId kept) > `Card variant="glass"` > `CardActionArea` (the button, focus target) > `CardContent`. GlassPanel: `motion.div` dialog > `Paper variant="glass"`. Neither uses MUI Dialog/Modal/Backdrop. `useFocusTrap` kept; MUI's FocusTrap was not needed.
+  - With `cssVariables`, `useTheme().palette` stays on the default scheme, so `useSurface()` reads `theme.colorSchemes[mode]` for the raw edge strings Framer needs.
+  - ButtonBase resets `outline: 0`; the theme puts the same focus ring back and turns off the pulsing focus ripple.
+  - TopBar is about 14px taller: the availability label is now an outlined `Chip` (as specified) and there is a new theme toggle.
+  - Interaction QA (scripted in Playwright): morph grows from the card and collapses back, Esc / Home / scrim / browser back all close, focus returns to the card, focus trap holds, skip link, deep links, project switching and the counter all pass.

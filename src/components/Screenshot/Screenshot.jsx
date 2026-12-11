@@ -1,5 +1,6 @@
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import { Media } from '../Media/Media';
-import styles from './Screenshot.module.css';
 
 /** Intrinsic width/height from an aspect ratio, so the img reserves its box before it loads. */
 function dimensions(aspectRatio) {
@@ -19,16 +20,29 @@ function dimensions(aspectRatio) {
  * @param {string} [aspectRatio='16 / 10']   CSS aspect-ratio of the image area.
  * @param {boolean} [priority=false]         Load immediately (the hero shot). Everything else lazy-loads.
  * @param {string} [placeholderLabel]        Short text shown in the placeholder.
- * @param {string} [className]
+ * @param {object} [sx]                      MUI sx styles for the frame.
  */
-export function Screenshot({ src, alt, caption, aspectRatio = '16 / 10', priority = false, placeholderLabel, className }) {
+export function Screenshot({ src, alt, caption, aspectRatio = '16 / 10', priority = false, placeholderLabel, sx }) {
   const { width, height } = dimensions(aspectRatio);
 
   return (
-    <figure className={[styles.frame, className].filter(Boolean).join(' ')}>
+    <Box
+      component="figure"
+      sx={[
+        (theme) => ({
+          m: 0,
+          p: 1,
+          borderRadius: 1,
+          bgcolor: 'background.raised',
+          boxShadow: `inset 0 0 0 1px ${theme.vars.palette.media.frameLine}, 0 30px 80px -32px ${theme.vars.palette.media.shotShadow}`,
+        }),
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    >
       <Media
         as="div"
-        className={styles.media}
+        // Inner corners follow the outer radius minus the padding.
+        sx={{ borderRadius: '4px' }}
         src={src}
         alt={alt}
         ratio={aspectRatio}
@@ -38,7 +52,16 @@ export function Screenshot({ src, alt, caption, aspectRatio = '16 / 10', priorit
         placeholderLabel={placeholderLabel}
         objectPosition="top"
       />
-      {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
-    </figure>
+      {caption && (
+        <Typography
+          component="figcaption"
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: 'block', pt: 1.25, px: 0.5, pb: 0.25 }}
+        >
+          {caption}
+        </Typography>
+      )}
+    </Box>
   );
 }

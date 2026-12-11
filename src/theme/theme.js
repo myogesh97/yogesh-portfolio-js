@@ -206,10 +206,17 @@ export const theme = createTheme({
       },
     },
     MuiButtonBase: {
-      styleOverrides: { root: { WebkitTapHighlightColor: 'transparent' } },
+      styleOverrides: {
+        // ButtonBase resets outline to 0; bring back the same ring every other element gets.
+        root: ({ theme }) => ({
+          WebkitTapHighlightColor: 'transparent',
+          '&:focus-visible': { outline: `2px solid ${theme.vars.palette.primary.main}`, outlineOffset: 3 },
+        }),
+      },
     },
     MuiButton: {
-      defaultProps: { disableElevation: true },
+      // The focus ring is the indicator; MUI's pulsing focus ripple would double it.
+      defaultProps: { disableElevation: true, disableFocusRipple: true },
       styleOverrides: {
         root: ({ theme }) => ({
           borderRadius: PILL,
@@ -246,6 +253,7 @@ export const theme = createTheme({
       },
     },
     MuiIconButton: {
+      defaultProps: { disableFocusRipple: true },
       styleOverrides: {
         root: ({ theme }) => ({
           color: theme.vars.palette.text.secondary,

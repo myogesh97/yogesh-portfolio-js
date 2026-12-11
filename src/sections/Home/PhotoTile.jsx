@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { profile } from '../../data/profile';
 import { cx } from '../../lib/cx';
 import { EASE_OUT } from '../../lib/motion';
-import { GLASS_EDGE } from '../../lib/surface';
+import { useSurface } from '../../lib/surface';
 import styles from './PhotoTile.module.css';
 
 /**
@@ -13,11 +13,12 @@ import styles from './PhotoTile.module.css';
  */
 export function PhotoTile({ className, radius, animateIn }) {
   const [state, setState] = useState('loading');
+  const { edge } = useSurface();
 
   return (
     <motion.figure
       className={cx('glass', styles.tile, className)}
-      style={{ borderRadius: radius, boxShadow: GLASS_EDGE }}
+      style={{ borderRadius: radius, boxShadow: edge.card }}
       data-state={state}
       initial={animateIn ? { opacity: 0, y: 24 } : false}
       animate={{ opacity: 1, y: 0 }}
