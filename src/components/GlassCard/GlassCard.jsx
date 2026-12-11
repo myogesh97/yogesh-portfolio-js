@@ -16,6 +16,10 @@ import { EASE_OUT_CSS, glow } from '../../theme/theme';
 const HIGHLIGHT = 'GlassCard-highlight';
 const ARROW = 'GlassCard-arrow';
 
+// The Card itself is the morphing element. backdrop-filter must sit on the same element
+// Framer fades: an ancestor with opacity < 1 becomes a backdrop root and the blur pops off.
+const MotionCard = motion.create(Card);
+
 const arrowActive = (theme) => ({ color: theme.vars.palette.text.primary, transform: 'translate(2px, -2px)' });
 
 /**
@@ -23,9 +27,8 @@ const arrowActive = (theme) => ({ color: theme.vars.palette.text.primary, transf
  * it is replaced by the panel Framer animates one continuous surface
  * from the card's rectangle to the viewport, and back again on close.
  *
- * The motion.div is the morphing surface (radius and edge go through its
- * style prop so Framer can scale-correct them). The MUI Card inside it is
- * the glass material, and CardActionArea is the button.
+ * The glass Card is the morphing surface (radius and edge go through its
+ * style prop so Framer can scale-correct them), and CardActionArea is the button.
  *
  * Props
  * @param {string} id            Section id ('work', 'about', ...). Also builds the shared layoutId.
@@ -71,8 +74,8 @@ export function GlassCard({
   const descriptionId = `card-desc-${id}`;
 
   return (
-    <Box
-      component={motion.div}
+    <MotionCard
+      variant="glass"
       layoutId={`surface-${id}`}
       style={{ borderRadius: radius, boxShadow: edge.card }}
       initial={animateIn ? { opacity: 0, y: 24 } : false}
@@ -82,110 +85,115 @@ export function GlassCard({
         default: { duration: 0.9, ease: EASE_OUT, delay: 0.45 + order * 0.07 },
       }}
       sx={[
-        { position: 'relative', zIndex: 2, minWidth: 0, minHeight: 0, willChange: 'transform' },
+        (theme) => ({
+          zIndex: 2,
+          minWidth: 0,
+          minHeight: 0,
+          willChange: 'transform',
+          // Ring on the card itself: its overflow: hidden would clip a ring on the button.
+          '&:has(:focus-visible)': { outline: `2px solid ${theme.vars.palette.primary.main}`, outlineOffset: 3 },
+        }),
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
       {...rest}
     >
-      <Card variant="glass" sx={{ height: '100%', borderRadius: 'inherit' }}>
-        <CardActionArea
-          ref={ref}
-          onClick={() => onOpen(id)}
-          onPointerMove={trackPointer}
-          aria-haspopup="dialog"
-          aria-describedby={descriptionId}
+      <CardActionArea
+        ref={ref}
+        onClick={() => onOpen(id)}
+        onPointerMove={trackPointer}
+        aria-haspopup="dialog"
+        aria-describedby={descriptionId}
+        sx={(theme) => ({
+          '--mx': '50%',
+          '--my': '50%',
+          height: '100%',
+          borderRadius: 'inherit',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          justifyContent: 'space-between',
+          '@media (hover: hover) and (pointer: fine)': {
+            [`&:hover .${HIGHLIGHT}`]: { opacity: 1 },
+            [`&:hover .${ARROW}`]: arrowActive(theme),
+          },
+          '&:focus-visible': { outline: 'none' },
+          [`&.Mui-focusVisible .${ARROW}`]: arrowActive(theme),
+        })}
+      >
+        {/* Cursor-following sheen. Hidden until hover; off on touch and under reduced motion. */}
+        <Box
+          component="span"
+          className={HIGHLIGHT}
+          aria-hidden="true"
           sx={(theme) => ({
-            '--mx': '50%',
-            '--my': '50%',
-            height: '100%',
+            position: 'absolute',
+            inset: 0,
+            zIndex: 0,
             borderRadius: 'inherit',
+            background: `radial-gradient(420px circle at var(--mx) var(--my), ${glow(theme, 0.07)}, transparent 58%)`,
+            opacity: 0,
+            transition: `opacity 0.5s ${EASE_OUT_CSS}`,
+            pointerEvents: 'none',
+            '@media (prefers-reduced-motion: reduce)': { display: 'none' },
+          })}
+        />
+
+        <CardContent
+          component="span"
+          sx={{
+            position: 'relative',
+            zIndex: 1,
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'stretch',
-            justifyContent: 'space-between',
-            '@media (hover: hover) and (pointer: fine)': {
-              [`&:hover .${HIGHLIGHT}`]: { opacity: 1 },
-              [`&:hover .${ARROW}`]: arrowActive(theme),
-            },
-            '&:focus-visible': { borderRadius: 'inherit' },
-            [`&.Mui-focusVisible .${ARROW}`]: arrowActive(theme),
-          })}
+            flex: 1,
+            minHeight: 0,
+            p: 'clamp(18px, 1.6vw, 26px)',
+            '&:last-child': { pb: 'clamp(18px, 1.6vw, 26px)' },
+          }}
         >
-          {/* Cursor-following sheen. Hidden until hover; off on touch and under reduced motion. */}
           <Box
-            component="span"
-            className={HIGHLIGHT}
+            component={motion.span}
+            layout="position"
             aria-hidden="true"
-            sx={(theme) => ({
-              position: 'absolute',
-              inset: 0,
-              zIndex: 0,
-              borderRadius: 'inherit',
-              background: `radial-gradient(420px circle at var(--mx) var(--my), ${glow(theme, 0.07)}, transparent 58%)`,
-              opacity: 0,
-              transition: `opacity 0.5s ${EASE_OUT_CSS}`,
-              pointerEvents: 'none',
-              '@media (prefers-reduced-motion: reduce)': { display: 'none' },
-            })}
-          />
-
-          <CardContent
-            component="span"
-            sx={{
-              position: 'relative',
-              zIndex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              flex: 1,
-              minHeight: 0,
-              p: 'clamp(18px, 1.6vw, 26px)',
-              '&:last-child': { pb: 'clamp(18px, 1.6vw, 26px)' },
-            }}
+            initial={animateIn ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: animateIn ? 0 : 0.32 }}
+            sx={{ display: 'block', flex: 1, minHeight: 0 }}
           >
-            <Box
+            {children}
+          </Box>
+
+          <Box
+            component={motion.span}
+            layout="position"
+            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, mt: 2 }}
+          >
+            <Typography
               component={motion.span}
-              layout="position"
+              variant="subtitle1"
+              layoutId={`label-${id}`}
+              transition={{ layout: surfaceClose }}
+              sx={{ display: 'inline-block', color: 'text.primary' }}
+            >
+              {label}
+            </Typography>
+            <ArrowOutward
+              className={ARROW}
               aria-hidden="true"
-              initial={animateIn ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: animateIn ? 0 : 0.32 }}
-              sx={{ display: 'block', flex: 1, minHeight: 0 }}
-            >
-              {children}
-            </Box>
+              sx={{
+                flex: 'none',
+                fontSize: 18,
+                color: 'text.secondary',
+                transition: `transform 0.45s ${EASE_OUT_CSS}, color 0.3s ${EASE_OUT_CSS}`,
+              }}
+            />
+          </Box>
+        </CardContent>
 
-            <Box
-              component={motion.span}
-              layout="position"
-              sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, mt: 2 }}
-            >
-              <Typography
-                component={motion.span}
-                variant="subtitle1"
-                layoutId={`label-${id}`}
-                transition={{ layout: surfaceClose }}
-                sx={{ display: 'inline-block', color: 'text.primary' }}
-              >
-                {label}
-              </Typography>
-              <ArrowOutward
-                className={ARROW}
-                aria-hidden="true"
-                sx={{
-                  flex: 'none',
-                  fontSize: 18,
-                  color: 'text.secondary',
-                  transition: `transform 0.45s ${EASE_OUT_CSS}, color 0.3s ${EASE_OUT_CSS}`,
-                }}
-              />
-            </Box>
-          </CardContent>
-
-          <span id={descriptionId} className="sr-only">
-            {description}
-          </span>
-        </CardActionArea>
-      </Card>
-    </Box>
+        <span id={descriptionId} className="sr-only">
+          {description}
+        </span>
+      </CardActionArea>
+    </MotionCard>
   );
 }
