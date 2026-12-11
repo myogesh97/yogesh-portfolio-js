@@ -6,10 +6,10 @@ This folder is the finished site. You learn by rebuilding it yourself in a new f
 cd ~/Desktop
 npm create vite@latest portfolio-rebuild -- --template react
 cd portfolio-rebuild && npm install
-npm install framer-motion lucide-react @fontsource-variable/geist @fontsource-variable/geist-mono
+npm install framer-motion @mui/material @emotion/react @emotion/styled @mui/icons-material @fontsource-variable/geist @fontsource-variable/geist-mono
 ```
 
-Copy over only `src/data/`, `src/styles/` and `public/`. Content and CSS are not the skill you are practising. Every `.jsx` and hook you type yourself.
+Copy over only `src/data/`, `src/theme/` and `public/`. Content and the theme are not the skill you are practising. Every `.jsx` and hook you type yourself.
 
 ## Rules
 
@@ -24,7 +24,7 @@ About 2 to 3 focused hours a day. Roughly 3 weeks for React, then 2 for TypeScri
 
 | Phase | Days | Build | React concepts | Answer key | Done when |
 |---|---|---|---|---|---|
-| 1 | 1–3 | Static home screen: top bar, name, 5 cards and photo tile, all text coming from `data/` | JSX, components, props, `.map()` with `key`, CSS Modules, composition with `children` | `sections/Home/*`, `components/TopBar` | Home matches the finished site with no animation and no hard-coded copy |
+| 1 | 1–3 | Static home screen: top bar, name, 5 cards and photo tile, all text coming from `data/` | JSX, components, props, `.map()` with `key`, styling with MUI `sx` and the theme, composition with `children` | `sections/Home/*`, `components/TopBar` | Home matches the finished site with no animation and no hard-coded copy |
 | 2 | 4–5 | Clicking a card opens a plain full-screen panel; a Home button closes it | `useState`, lifting state up, passing callbacks down, conditional rendering, `switch` to pick the panel | `App.jsx` (`renderSection`), `sections/*Panel.jsx` | All 5 panels open and close, one at a time |
 | 3 | 6–7 | Esc closes the panel, page scroll locks while open, live Jaipur clock | `useEffect`, dependency arrays, cleanup functions, why a listener without cleanup leaks | `GlassPanel.jsx` effects, `hooks/useLocalTime.js` | Open and close 20 times: no duplicate listeners, clock still correct |
 | 4 | 8–9 | Focus moves into the panel on open, returns to the card on close, Tab can't leave the panel | `useRef`, DOM access, custom hooks | `hooks/useFocusTrap.js`, `GlassCard.jsx` (`restoreFocus`) | Whole site usable with keyboard only |
