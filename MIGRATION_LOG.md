@@ -57,3 +57,6 @@ Screenshots: `design/baseline/` (gitignored), 375 / 768 / 1280 / 1920 px of home
   - Not applicable: CaseStudy has no external links in `src/data/projects.js`, so there is no `Link` + external icon there. Adding one would mean changing data.
   - External links now use `rel="noopener noreferrer"`.
   - QA: Playwright interaction script all pass; axe 0 violations in dark and light at 375 and 1280 px across all 7 views.
+- **Phase 5**: deleted `src/styles/global.css`, `src/styles/tokens.css` and `src/lib/cx.js`; `npm rm lucide-react`. Every icon is now from `@mui/icons-material` (ArrowOutward, ArrowBack, ArrowForward, FileDownloadOutlined, OpenInNew, ContentCopy, Check, LightModeOutlined, DarkModeOutlined). `grep -R "module.css\|lucide-react\|cx(" src` returns nothing, and there are no barrel imports. No ESLint rule changes were needed.
+  - The only `style={{}}` left are the three Framer `style` props carrying `borderRadius`/`boxShadow` on the morphing surfaces. They have to stay inline so Framer can scale-correct them; sx cannot do that.
+  - `vite.config.js`: vendor chunk groups (react, mui, motion) via rolldown `codeSplitting`. This clears Vite's >500 kB chunk warning without raising the limit, and lets vendor code cache across deploys.
