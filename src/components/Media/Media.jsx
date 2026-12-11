@@ -102,12 +102,12 @@ export function Media({
           <Box component="span" sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             <Typography variant="overline">Image to come</Typography>
             {placeholderLabel && (
-              <Typography variant="body2" component="span" color="text.secondary">
+              <Typography variant="body2" component="span" color="textSecondary">
                 {placeholderLabel}
               </Typography>
             )}
             {import.meta.env.DEV && (
-              <Typography variant="mono" component="code" color="text.disabled" sx={{ wordBreak: 'break-all' }}>
+              <Typography variant="mono" component="code" color="textDisabled" sx={{ wordBreak: 'break-all' }}>
                 public{src}
               </Typography>
             )}

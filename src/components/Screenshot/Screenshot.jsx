@@ -56,7 +56,7 @@ export function Screenshot({ src, alt, caption, aspectRatio = '16 / 10', priorit
         <Typography
           component="figcaption"
           variant="caption"
-          color="text.secondary"
+          color="textSecondary"
           sx={{ display: 'block', pt: 1.25, px: 0.5, pb: 0.25 }}
         >
           {caption}

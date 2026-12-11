@@ -31,8 +31,7 @@ const arrowActive = (theme) => ({ color: theme.vars.palette.text.primary, transf
  * @param {string} id            Section id ('work', 'about', ...). Also builds the shared layoutId.
  * @param {string} label         Visible card label. Travels into the panel header when opened.
  * @param {string} description   Extra sentence read by screen readers after the label.
- * @param {string} [className]
- * @param {object} [sx]          Grid placement from Home.
+ * @param {object} [sx]          Grid placement from Home. Other props (data-*) go to the surface.
  * @param {number} radius        Corner radius in px (a number, so Framer can animate it).
  * @param {number} order         Position in the first-load entrance stagger.
  * @param {boolean} animateIn    Play the first-load entrance. False when the card returns from a panel.
@@ -40,7 +39,19 @@ const arrowActive = (theme) => ({ color: theme.vars.palette.text.primary, transf
  * @param {(id: string) => void} onOpen Called with the id when the card is clicked.
  * @param {React.ReactNode} children    Decorative preview shown inside the card.
  */
-export function GlassCard({ id, label, description, className, sx, radius, order, animateIn, restoreFocus, onOpen, children }) {
+export function GlassCard({
+  id,
+  label,
+  description,
+  sx,
+  radius,
+  order,
+  animateIn,
+  restoreFocus,
+  onOpen,
+  children,
+  ...rest
+}) {
   const ref = useRef(null);
   const fine = useFinePointer();
   const reduced = useReducedMotion();
@@ -63,7 +74,6 @@ export function GlassCard({ id, label, description, className, sx, radius, order
     <Box
       component={motion.div}
       layoutId={`surface-${id}`}
-      className={className}
       style={{ borderRadius: radius, boxShadow: edge.card }}
       initial={animateIn ? { opacity: 0, y: 24 } : false}
       animate={{ opacity: 1, y: 0 }}
@@ -75,6 +85,7 @@ export function GlassCard({ id, label, description, className, sx, radius, order
         { position: 'relative', zIndex: 2, minWidth: 0, minHeight: 0, willChange: 'transform' },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
+      {...rest}
     >
       <Card variant="glass" sx={{ height: '100%', borderRadius: 'inherit' }}>
         <CardActionArea

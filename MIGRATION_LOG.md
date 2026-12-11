@@ -24,15 +24,15 @@ Screenshots: `design/baseline/` (gitignored), 375 / 768 / 1280 / 1920 px of home
 - [x] `src/components/Media/Media.module.css` (Media)
 - [x] `src/components/Screenshot/Screenshot.module.css` (Screenshot)
 - [x] `src/components/TopBar/TopBar.module.css` (TopBar)
-- [ ] `src/sections/Home/Home.module.css` (Home)
-- [ ] `src/sections/Home/PhotoTile.module.css` (PhotoTile)
-- [ ] `src/sections/Home/previews.module.css` (previews)
-- [ ] `src/sections/About/AboutPanel.module.css` (AboutPanel)
-- [ ] `src/sections/Experience/ExperiencePanel.module.css` (ExperiencePanel)
-- [ ] `src/sections/Contact/ContactPanel.module.css` (ContactPanel)
-- [ ] `src/sections/Work/WorkPanel.module.css` (WorkPanel)
-- [ ] `src/sections/Work/CaseStudy.module.css` (CaseStudy)
-- [ ] `src/sections/Resume/ResumePanel.module.css` (ResumePanel)
+- [x] `src/sections/Home/Home.module.css` (Home)
+- [x] `src/sections/Home/PhotoTile.module.css` (PhotoTile)
+- [x] `src/sections/Home/previews.module.css` (previews)
+- [x] `src/sections/About/AboutPanel.module.css` (AboutPanel)
+- [x] `src/sections/Experience/ExperiencePanel.module.css` (ExperiencePanel)
+- [x] `src/sections/Contact/ContactPanel.module.css` (ContactPanel)
+- [x] `src/sections/Work/WorkPanel.module.css` (WorkPanel)
+- [x] `src/sections/Work/CaseStudy.module.css` (CaseStudy)
+- [x] `src/sections/Resume/ResumePanel.module.css` (ResumePanel)
 
 `src/components/Reveal/Reveal.jsx` has no CSS module. Global styles: `src/styles/global.css`, `src/styles/tokens.css`.
 
@@ -50,3 +50,10 @@ Screenshots: `design/baseline/` (gitignored), 375 / 768 / 1280 / 1920 px of home
   - ButtonBase resets `outline: 0`; the theme puts the same focus ring back and turns off the pulsing focus ripple.
   - TopBar is about 14px taller: the availability label is now an outlined `Chip` (as specified) and there is a new theme toggle.
   - Interaction QA (scripted in Playwright): morph grows from the card and collapses back, Esc / Home / scrim / browser back all close, focus returns to the card, focus trap holds, skip link, deep links, project switching and the counter all pass.
+- **Phase 4**: Home (Box CSS grid with named `grid-template-areas`), PhotoTile (`motion.create(Paper)`), previews, About (Grid for figures, Paper cards, Chip lists, Divider), Experience (Stack lists, Chips, "Most recent" as a primary Chip), Work (MUI Tabs: vertical rail on desktop, scrollable pill strip below 1024px, `role="tabpanel"` on the stage), CaseStudy (Typography hierarchy, Chips, Card metrics, ButtonBase "Next project"), Contact (List rows, Link, outlined Button copy, Snackbar + Alert), Resume (contained/outlined Buttons, PDF `<object>` in a Paper).
+  - Found in v9: Typography's `color` prop only accepts enumerated names (`textSecondary`, `textDisabled`, ...); `color="text.secondary"` is silently ignored. Tabs' flex container class is `MuiTabs-list`.
+  - Deviation (a11y): Contact keeps its persistent visually hidden `role="status"` live region as the announcer. The Snackbar's Alert is `aria-hidden`, because the Snackbar mounts its content only when open and renders outside the `aria-modal` dialog, so a `role="status"` there is announced unreliably or not at all.
+  - Deviation: the Work index uses non-scrollable vertical Tabs on desktop (the rail already scrolls) and `variant="scrollable"` for the horizontal strip.
+  - Not applicable: CaseStudy has no external links in `src/data/projects.js`, so there is no `Link` + external icon there. Adding one would mean changing data.
+  - External links now use `rel="noopener noreferrer"`.
+  - QA: Playwright interaction script all pass; axe 0 violations in dark and light at 375 and 1280 px across all 7 views.
